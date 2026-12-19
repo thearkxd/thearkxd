@@ -8,4 +8,4 @@ I care about clean UI, motion and developer experience, and I'd rather ship a re
 
 <img src="assets/whatido.png" alt="What I do: automation (LLM pipelines, Claude API, Playwright, BullMQ), custom software (Next.js, NestJS, FastAPI, PostgreSQL, Supabase), web and mobile (React Native, Expo, Nuxt, TypeScript), dev tools and infra (Electron, Docker, Coolify, Redis)" width="100%">
 
-**Have something to automate or build?** [alpiworks.com](https://alpiworks.com) · [info@alpiworks.com](mailto:info@alpiworks.com) · [LinkedIn](https://www.linkedin.com/company/alpi-works) · [X](https://x.com/alpiworks)
+**Have something to automate or build?** [alpiworks.com](https://alpiworks.com) · [info@alpiworks.com](mailto:alper@alpiworks.com) · [LinkedIn](https://www.linkedin.com/company/alpi-works) · [X](https://x.com/alpiworks)
