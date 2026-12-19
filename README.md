@@ -1,56 +1,11 @@
-<h1 align="center">👋 Hi, I'm Theark</h1>
-<h3 align="center">Full Stack Web Developer</h3>
+<a href="https://alpiworks.com"><img src="assets/banner.png" alt="Alper Özkan, founder of Alpiworks: software, automation, AI and products" width="100%"></a>
 
-<p align="center">
-I build modern, performant, and scalable web applications using up-to-date frontend and backend technologies.
-</p>
+I'm Alper, founder of [**Alpiworks**](https://alpiworks.com). We automate the processes that eat up a business's time and build the software around them: internal tools, dashboards, web and mobile apps, AI workflows.
 
----
+Most of that work lives in private repos. What you'll find here is the open side: developer tools and agent skills I built because I needed them first.
 
-## 🚀 About Me
+I care about clean UI, motion and developer experience, and I'd rather ship a real product than polish a demo.
 
-- Focused on **modern web development**
-- Experienced with **SPA & SSR architectures**
-- Interested in **clean UI, animations, and developer experience**
-- Continuously learning and improving through real-world projects
+<img src="assets/whatido.png" alt="What I do: automation (LLM pipelines, Claude API, Playwright, BullMQ), custom software (Next.js, NestJS, FastAPI, PostgreSQL, Supabase), web and mobile (React Native, Expo, Nuxt, TypeScript), dev tools and infra (Electron, Docker, Coolify, Redis)" width="100%">
 
----
-
-## 🧠 Tech Stack
-
-### Frontend
-- **JavaScript (ES6+)**
-- **TypeScript**
-- **Vue.js**
-- **HTML5 / CSS3**
-- **Tailwind CSS**
-
-### Backend & Tools
-- **Node.js**
-- **REST APIs**
-- **Git & GitHub**
-- **Vite / Webpack**
-
----
-
-## 🎨 UI & UX
-
-- Responsive & mobile-first design
-- Component-based architecture
-- Smooth animations & transitions
-- Multi-language (i18n) ready interfaces
-
----
-
-## 📌 What I Care About
-
-- Writing **maintainable and readable code**
-- Building **real products**, not just demos
-- Performance, accessibility, and scalability
-- Learning new technologies fast and applying them effectively
-
----
-
-<p align="center">
-⭐️ Feel free to explore my repositories and projects
-</p>
+**Have something to automate or build?** [alpiworks.com](https://alpiworks.com) · [info@alpiworks.com](mailto:info@alpiworks.com) · [LinkedIn](https://www.linkedin.com/company/alpi-works) · [X](https://x.com/alpiworks)
