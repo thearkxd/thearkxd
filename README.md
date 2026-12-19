@@ -12,9 +12,9 @@ I care about clean UI, motion and developer experience, and I'd rather ship a re
 
 <img src="assets/whatido.png" alt="What I do: automation (LLM pipelines, Claude API, Playwright, BullMQ), custom software (Next.js, NestJS, FastAPI, PostgreSQL, Supabase), web and mobile (React Native, Expo, Nuxt, TypeScript), dev tools and infra (Electron, Docker, Coolify, Redis)" width="100%">
 
-<!-- Activity card and snake: drawn daily by .github/workflows/profile.yml. Uncomment once the workflow has run.
 <img src="https://raw.githubusercontent.com/thearkxd/thearkxd/output/activity.svg" alt="My GitHub activity over the last year, updated daily" width="100%">
 
+<!-- Snake: drawn daily by .github/workflows/profile.yml. Uncomment once the workflow has run.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thearkxd/thearkxd/output/snake-dark.svg">
   <img src="https://raw.githubusercontent.com/thearkxd/thearkxd/output/snake-light.svg" alt="A purple snake eating my contribution graph" width="100%">
