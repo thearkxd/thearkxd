@@ -1,0 +1,57 @@
+name: Profile cards
+
+# Redraws the purple contribution snake and the activity card once a day and
+# publishes them to the `output` branch, which README.md reads from.
+on:
+  schedule:
+    - cron: "17 3 * * *" # 06:17 in Ankara
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/profile.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Contribution snake
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?color_snake=#8A4CFC&color_dots=#ebedf0,#e4d8fe,#c4a5fd,#a374fc,#8A4CFC
+            dist/snake-dark.svg?palette=github-dark&color_snake=#a374fc&color_dots=#161b22,#2e1a5c,#4b2a99,#6d3fe0,#8A4CFC
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Activity card
+        run: |
+          npm ci --prefix scripts --no-audit --no-fund
+          node scripts/activity.mjs dist/activity.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_LOGIN: ${{ github.repository_owner }}
+
+      - name: Publish to the output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: Update profile cards
+          jekyll: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

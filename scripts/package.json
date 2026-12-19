@@ -1,0 +1,9 @@
+{
+  "name": "profile-cards",
+  "private": true,
+  "type": "module",
+  "description": "Builds the activity card for the GitHub profile README",
+  "dependencies": {
+    "opentype.js": "2.0.2"
+  }
+}
