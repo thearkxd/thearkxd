@@ -14,12 +14,10 @@ I care about clean UI, motion and developer experience, and I'd rather ship a re
 
 <img src="https://raw.githubusercontent.com/thearkxd/thearkxd/output/activity.svg" alt="My GitHub activity over the last year, updated daily" width="100%">
 
-<!-- Snake: drawn daily by .github/workflows/profile.yml. Uncomment once the workflow has run.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thearkxd/thearkxd/output/snake-dark.svg">
   <img src="https://raw.githubusercontent.com/thearkxd/thearkxd/output/snake-light.svg" alt="A purple snake eating my contribution graph" width="100%">
 </picture>
--->
 
 <a href="https://ealperzkn.dev/en#work"><img src="assets/closing.svg" alt="Work ends, the system runs. See what I've built on ealperzkn.dev" width="100%"></a>
 
