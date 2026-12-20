@@ -27,12 +27,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Contribution snake
-        uses: Platane/snk@v3
+        uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake-light.svg?color_snake=#8A4CFC&color_dots=#ebedf0,#e4d8fe,#c4a5fd,#a374fc,#8A4CFC
-            dist/snake-dark.svg?palette=github-dark&color_snake=#a374fc&color_dots=#161b22,#2e1a5c,#4b2a99,#6d3fe0,#8A4CFC
+            dist/snake-light.svg?color_snake=#5b45c9&color_dots=#ebedf0,#ddd6fb,#b8acf5,#8f7de9,#5b45c9
+            dist/snake-dark.svg?palette=github-dark&color_snake=#9d8cf0&color_dots=#161b22,#2a2540,#463d7a,#6f60bf,#9d8cf0
 
       - uses: actions/setup-node@v4
         with:

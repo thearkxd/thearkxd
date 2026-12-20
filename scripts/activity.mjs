@@ -5,20 +5,13 @@
 //      MOCK_DATA=path/to/user.json to render from a saved response instead of the API.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { loadFont, textPath, label } from "./lib/text.mjs";
+import { textPath, label, measure } from "./lib/text.mjs";
+import { loadFonts, C, frame, MOTION, svgOpen } from "./lib/style.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
 const out = process.argv[2] || "dist/activity.svg";
 const login = process.env.PROFILE_LOGIN || "thearkxd";
 const TZ = "Europe/Istanbul";
-
-const font = (f) => loadFont(path.join(here, "fonts", f));
-const sans = font("space-grotesk-latin-400-normal.woff");
-const sansMed = font("space-grotesk-latin-500-normal.woff");
-const mono = font("jetbrains-mono-latin-400-normal.woff");
-
-const C = { bg: "#101012", line: "#232327", text: "#F4F4F5", soft: "#D4D4D8", muted: "#8B8B93", faint: "#5c5c64", acc: "#8A4CFC" };
+const F = loadFonts();
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
@@ -47,8 +40,8 @@ async function getData() {
 }
 
 const fmt = (n) => n.toLocaleString("en-US");
-const mon = (iso) => new Date(iso + (iso.length === 10 ? "T12:00:00Z" : "")).toLocaleString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase();
-const day = (iso) => new Date(iso).toLocaleString("en-US", { month: "short", day: "2-digit", timeZone: TZ }).toUpperCase();
+const mon = (iso) => new Date(iso + "T12:00:00Z").toLocaleString("en-US", { month: "short", timeZone: "UTC" }).toLowerCase();
+const day = (iso) => new Date(iso).toLocaleString("en-US", { month: "short", day: "2-digit", timeZone: TZ }).toLowerCase();
 
 function mix(a, b, t) {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -77,92 +70,80 @@ function render(user) {
     .filter((r) => !r.isArchived && r.name.toLowerCase() !== login.toLowerCase())
     .slice(0, 3);
 
-  const W = 1200, H = 572, X0 = 40, X1 = W - 40;
-  const parts = [];
-  const P = (t, fill, cls = "") => parts.push(`<path${cls ? ` class="${cls}"` : ""} d="${t.d}" fill="${fill}"/>`);
+  const W = 1200, H = 600, X0 = 48, X1 = W - 48;
+  const s = [];
+  const P = (t, fill, cls = "", delay) =>
+    s.push(`<path${cls ? ` class="${cls}"` : ""}${delay != null ? ` style="animation-delay:${delay}s"` : ""} d="${t.d}" fill="${fill}"/>`);
 
   // header
-  P(label(mono, "activity", X0, 64, 17), C.muted);
-  const updated = new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: TZ });
-  P(label(mono, `updated ${updated} · daily`, X1, 64, 17, { anchor: "end" }), C.faint);
-  parts.push(`<path d="M0 96H${W}" stroke="${C.line}" stroke-width="2"/>`);
+  P(label(F.mono, "activity", X0, 64, 19), C.muted);
+  const updated = new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: TZ }).toLowerCase();
+  P(label(F.mono, `updated ${updated} · daily`, X1, 64, 19, { anchor: "end" }), C.faint);
+  s.push(`<path d="M0 100H${W}M600 100V440M0 440H${W}" stroke="${C.line}" stroke-width="2"/>`);
 
-  // left: totals
-  P(textPath(sansMed, fmt(cal.totalContributions), X0 - 6, 236, 128, { tracking: -0.05 }), C.text, "up");
-  P(label(mono, "contributions in the last year", X0, 276, 16), C.muted, "up");
+  // left: totals, set like the clock on ealperzkn.dev (Martian Mono 250)
+  P(textPath(F.thin, fmt(cal.totalContributions), X0 - 6, 238, 120, { tracking: -0.04 }), C.ink, "up", 0.1);
+  P(label(F.mono, "contributions in the last year", X0, 284, 18), C.muted, "up", 0.15);
   [["this month", thisMonth], ["best day", best], ["active days", active]].forEach(([k, v], i) => {
-    const x = X0 + i * 176;
-    P(textPath(sans, fmt(v), x, 350, 38, { tracking: -0.02 }), C.soft, "up2");
-    P(label(mono, k, x, 380, 14), C.muted, "up2");
+    const x = X0 + i * 178;
+    P(textPath(F.thin, fmt(v), x, 364, 46, { tracking: -0.04 }), C.ink, "up", 0.3);
+    P(label(F.mono, k, x, 400, 16), C.muted, "up", 0.3);
   });
 
-  // right: recently updated public repos
-  const RX = 640;
-  parts.push(`<path d="M${RX - 40} 96V420" stroke="${C.line}" stroke-width="2"/>`);
-  P(label(mono, "recently updated · open source", RX, 150, 15), C.muted);
+  // right: recently updated public repos, names set like the project rows on the site
+  const RX = 648;
+  P(label(F.mono, "recently updated · open source", RX, 152, 17), C.muted);
   repos.forEach((r, i) => {
-    const y = 202 + i * 78;
-    // date on the right of the name line; the name shrinks if it would run into it
-    const date = label(mono, day(r.pushedAt), X1, y - 4, 14, { anchor: "end" });
-    P(date, C.faint, "up2");
-    const room = date.x - 28 - RX;
-    let size = 30, name = textPath(sans, r.name, RX, y, size, { tracking: -0.015 });
+    const y = 210 + i * 82;
+    const date = label(F.mono, day(r.pushedAt), X1, y - 4, 16, { anchor: "end" });
+    P(date, C.faint, "up", 0.3);
+    const room = date.x - 24 - RX;
+    let size = 28, name = textPath(F.name, r.name, RX, y, size, { tracking: -0.01 });
     if (name.width > room) {
-      size = Math.max(18, (size * room) / name.width);
-      name = textPath(sans, r.name, RX, y, size, { tracking: -0.015 });
+      size = Math.max(14, (size * room) / name.width);
+      name = textPath(F.name, r.name, RX, y, size, { tracking: -0.01 });
     }
-    P(name, C.text, "up2");
-    // language and stars under the name
+    P(name, C.ink, "up", 0.3);
     let x = RX;
-    const my = y + 28;
+    const my = y + 32;
     if (r.primaryLanguage) {
-      parts.push(`<circle class="up2" cx="${x + 5}" cy="${my - 5}" r="5" fill="${r.primaryLanguage.color || C.faint}"/>`);
-      const l = label(mono, r.primaryLanguage.name, x + 18, my, 14);
-      P(l, C.muted, "up2");
-      x = l.x + l.width + 26;
+      s.push(`<circle class="up" style="animation-delay:.3s" cx="${x + 5}" cy="${my - 5}" r="5" fill="${r.primaryLanguage.color || C.faint}"/>`);
+      const l = label(F.mono, r.primaryLanguage.name, x + 18, my, 16);
+      P(l, C.muted, "up", 0.3);
+      x = l.x + measure(F.mono, r.primaryLanguage.name, 16, 0.08).width + 28;
     }
     if (r.stargazerCount > 0) {
-      parts.push(`<g class="up2">${star(x + 7, my - 5, 7, C.muted)}</g>`);
-      P(label(mono, String(r.stargazerCount), x + 20, my, 14), C.muted, "up2");
+      s.push(`<g class="up" style="animation-delay:.3s">${star(x + 7, my - 5, 7, C.muted)}</g>`);
+      P(label(F.mono, String(r.stargazerCount), x + 20, my, 16), C.muted, "up", 0.3);
     }
-    if (i < repos.length - 1) parts.push(`<path d="M${RX} ${y + 50}H${X1}" stroke="${C.line}" stroke-width="2"/>`);
+    if (i < repos.length - 1) s.push(`<path d="M${RX} ${y + 54}H${X1}" stroke="${C.line}" stroke-width="2"/>`);
   });
-  if (!repos.length) P(textPath(sans, "Nothing public yet.", RX, 214, 30), C.muted);
+  if (!repos.length) P(textPath(F.mono, "Nothing public yet.", RX, 210, 18), C.muted);
 
   // bottom: contributions per week
-  parts.push(`<path d="M0 420H${W}" stroke="${C.line}" stroke-width="2"/>`);
-  const base = 518, maxH = 64, step = (X1 - X0) / weeks.length, bw = Math.max(4, step - 7);
+  const base = 540, maxH = 66, step = (X1 - X0) / weeks.length, bw = Math.max(4, step - 7);
   const peak = Math.max(1, ...weeks.map((w) => w.n));
   let lastLabel = -99, prevMonth = "";
   weeks.forEach((w, i) => {
     const x = X0 + i * step;
     const t = Math.sqrt(w.n / peak);
     const h = w.n ? Math.max(6, t * maxH) : 3;
-    const fill = w.n ? mix("#2b2240", C.acc, t) : "#1d1d21";
-    parts.push(`<rect class="bar" style="animation-delay:${(0.35 + i * 0.012).toFixed(3)}s" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}"/>`);
+    const fill = w.n ? mix("#2a2540", C.acc, t) : "#1c1c1b";
+    s.push(`<rect class="bar" style="animation-delay:${(0.35 + i * 0.012).toFixed(3)}s" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}"/>`);
     const m = w.start.slice(0, 7);
-    if (m !== prevMonth && x - lastLabel > 60) {
-      P(label(mono, mon(w.start), x, base + 30, 13), C.faint);
+    if (m !== prevMonth && x - lastLabel > 70) {
+      P(label(F.mono, mon(w.start), x, base + 34, 15), C.faint);
       lastLabel = x;
     }
     prevMonth = m;
   });
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fmt(cal.totalContributions)} GitHub contributions in the last year. Updated ${updated}.">
-<style>
-  /* end states are the defaults, so viewers that skip animation still show everything */
-  .up{animation:up .8s cubic-bezier(.2,.7,.2,1) .1s both}
-  .up2{animation:up .8s cubic-bezier(.2,.7,.2,1) .3s both}
-  .bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes up{from{opacity:0;transform:translateY(12px)}}
-  @keyframes grow{from{transform:scaleY(0)}}
-  @media (prefers-reduced-motion:reduce){.up,.up2,.bar{animation:none}}
-</style>
-<clipPath id="card"><rect width="${W}" height="${H}" rx="28"/></clipPath>
-<g clip-path="url(#card)"><rect width="${W}" height="${H}" fill="${C.bg}"/>
-${parts.join("\n")}
-</g>
-<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="27" fill="none" stroke="${C.line}" stroke-width="2"/>
+  const f = frame(W, H);
+  return `${svgOpen(W, H, `${fmt(cal.totalContributions)} GitHub contributions in the last year. Updated ${updated}.`)}
+<style>${MOTION}</style>
+${f.open}
+${s.join("\n")}
+${f.close}
 </svg>`;
 }
 
